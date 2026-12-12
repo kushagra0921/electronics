@@ -1,6 +1,6 @@
 # RHYTHMKEY — Rhythm-Based Access Control
 
-<badge>Working physical prototype: confirmed by owner</badge>
+**Working physical prototype: confirmed by owner**
 
 RHYTHMKEY is a working physical prototype built around an ESP32 and a **MAX4466 microphone amplifier** (confirmed final microphone hardware), with an OLED and buzzer.
 
