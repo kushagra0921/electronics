@@ -1,14 +1,13 @@
 /*
  * ESP32 Smart Security and Intrusion Detection
  * Reconstructed firmware based on owner-supplied hardware and GPIO details.
- *
- * This is NOT recovered original source code.
+ * Not recovered original source code.
  *
  * Confirm before deployment:
  * - ALERT_DISTANCE_CM / THREAT_DISTANCE_CM are commissioning defaults only.
- * - OLED address may need changing.
- * - Active buzzer polarity may need changing.
- * - Emergency button is implemented as a latched stop until reset/reboot.
+ * - OLED address and active-buzzer polarity may need changing.
+ * - Emergency button is implemented as a debounced software restart trigger,
+ *   based on the earlier project requirement that the button reset the system.
  */
 
 #include <Arduino.h>
@@ -36,10 +35,10 @@ constexpr uint32_t ECHO_TIMEOUT_US = 30000;
 Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, -1);
 bool displayReady = false;
 
-enum class Zone { SAFE, ALERT, THREAT, NO_ECHO, STOPPED };
-bool emergencyLatched = false;
-uint32_t lastBuzzerToggleMs = 0;
+enum class Zone { SAFE, ALERT, THREAT, NO_ECHO };
+
 bool buzzerOn = false;
+uint32_t lastBuzzerToggleMs = 0;
 
 void setBuzzer(bool on) {
   buzzerOn = on;
@@ -71,13 +70,24 @@ const char* zoneName(Zone zone) {
     case Zone::ALERT: return "ALERT";
     case Zone::THREAT: return "THREAT";
     case Zone::NO_ECHO: return "NO ECHO";
-    case Zone::STOPPED: return "STOPPED";
   }
   return "UNKNOWN";
 }
 
+void checkEmergencyReset() {
+  if (digitalRead(EMERGENCY_PIN) == LOW) {
+    delay(30); // simple debounce
+    if (digitalRead(EMERGENCY_PIN) == LOW) {
+      setBuzzer(false);
+      Serial.println(F("Emergency button pressed; restarting system."));
+      while (digitalRead(EMERGENCY_PIN) == LOW) delay(5);
+      ESP.restart();
+    }
+  }
+}
+
 void updateBuzzer(Zone zone) {
-  if (zone == Zone::STOPPED || zone == Zone::SAFE || zone == Zone::NO_ECHO) {
+  if (zone == Zone::SAFE || zone == Zone::NO_ECHO) {
     setBuzzer(false);
     return;
   }
@@ -134,11 +144,10 @@ void setup() {
 }
 
 void loop() {
-  // Assumes a normally-open button wired between GPIO 32 and GND.
-  if (digitalRead(EMERGENCY_PIN) == LOW) emergencyLatched = true;
+  checkEmergencyReset();
 
   const float distance = readDistanceCm();
-  const Zone zone = emergencyLatched ? Zone::STOPPED : classifyDistance(distance);
+  const Zone zone = classifyDistance(distance);
   updateBuzzer(zone);
   drawStatus(zone, distance);
 
