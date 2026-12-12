@@ -1,6 +1,6 @@
 # ESP32 Smart Security and Intrusion Detection
 
-<badge>Physical build: confirmed by owner</badge>
+**Physical build: confirmed by owner**
 
 A physically built ESP32-WROOM-32 intrusion-detection prototype using an HC-SR04 ultrasonic sensor, SSD1306 OLED, active buzzer and emergency-stop button. The interface represents three distance zones: SAFE, ALERT and THREAT.
 
@@ -38,7 +38,7 @@ See [docs/wiring.md](./docs/wiring.md). The GPIO numbers in that diagram are the
 1. Install Arduino IDE 2.x and the ESP32 board package.
 2. Install libraries: **Adafruit GFX Library** and **Adafruit SSD1306**.
 3. Select an ESP32-WROOM-32 / ESP32 Dev Module board and the correct serial port.
-4. Open `src/main.cpp) as an Arduino sketch source (or copy it into a sketch folder named `esp32-smart-security`).
+4. Open `src/main.cpp` as an Arduino sketch source (or copy it into a sketch folder named `esp32-smart-security`).
 5. Verify the OLED address and buzzer polarity in the source.
 6. Set the commissioning distances to values measured and approved for the actual installation.
 7. Compile, upload and verify each zone with a safe test target.
