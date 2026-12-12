@@ -16,6 +16,7 @@ constexpr uint8_t NRF_CE_PIN = 4;   // REFERENCE ONLY
 constexpr uint8_t NRF_CSN_PIN = 5;  // REFERENCE ONLY
 constexpr uint8_t LCD_SDA_PIN = 21; // REFERENCE ONLY
 constexpr uint8_t LCD_SCL_PIN = 22; // REFERENCE ONLY
+constexpr uint8_t BUZZER_PIN = 25;  // REFERENCE ONLY
 constexpr uint8_t RF_CHANNEL = 108;
 const uint64_t RADIO_ADDRESS = 0xF0F0F0E1LL;
 constexpr uint8_t LCD_ADDRESS = 0x27; // Confirm with I2C scanner.
@@ -37,6 +38,9 @@ uint32_t lastPacketMs = 0;
 
 void setup() {
   Serial.begin(115200);
+  pinMode(BUZZER_PIN, OUTPUT);
+  digitalWrite(BUZZER_PIN, LOW);
+
   Wire.begin(LCD_SDA_PIN, LCD_SCL_PIN);
   lcd.init();
   lcd.backlight();
@@ -81,6 +85,15 @@ void loop() {
     Serial.print(packet.mq2RawAdc);
     Serial.print(F(" pir="));
     Serial.println(packet.pirDetected);
+
+    // Reconstructed demonstration behavior: short audible indication for PIR.
+    // No MQ-2 alarm threshold is configured because no calibrated threshold
+    // or original alarm policy was supplied.
+    if (packet.pirDetected) {
+      digitalWrite(BUZZER_PIN, HIGH);
+      delay(100);
+      digitalWrite(BUZZER_PIN, LOW);
+    }
 
     lcd.clear();
     lcd.setCursor(0, 0);
