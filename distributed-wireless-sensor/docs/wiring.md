@@ -23,6 +23,7 @@
 | NRF24 CSN | 5 | Reference only |
 | NRF24 SCK / MISO / MOSI | 18 / 19 / 23 | Default VSPI reference |
 | LCD SDA / SCL | 21 / 22 | Reference only |
+| Buzzer control | 25 | Reference only |
 | LCD I2C address | 0x27 | Confirm with I2C scanner |
 
 ## Wiring block diagram
@@ -46,7 +47,7 @@ flowchart LR
 ## Power and signal cautions
 
 - NRF24L01 PA+LNA modules need a stable 3.3 V rail. Check the exact module current requirement; use a suitable regulated supply and local decoupling. Never connect the radio to 5 V.
-- MQ-2 breakout modules are often powered from 5 V. Measure or verify the analog output range before connecting it to an ESP32 ADC. Use a suitable divider or level shifter if needed.
+- MQ-2 breakout modules are often powered from 5 V. Measure or verify the analog output range before connecting to an ESP32 ADC. Use a suitable divider or level shifter if needed.
 - Confirm whether the PIR output is 3.3 V-compatible.
 - Confirm the DHT22 breakout's pull-up and supply requirements.
 - LCD I2C backpack supply and pull-up voltage must be checked. Do not allow 5 V I2C pull-ups to drive ESP32 pins directly.
